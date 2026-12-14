@@ -1,5 +1,5 @@
 ---
-name: leanrea
+name: leanrea-debian
 description: Reverse engineer shipped software on Debian/Ubuntu with plain local CLI tools, no MCP needed. Covers ELF/PE, Electron/JS bundles, Go/Rust/.NET/Flutter/WASM binaries, APKs, SQLite, pcaps, firmware and websites. apt-based tool notes and Linux-first commands. Use to explain how a feature works, extract versions/deps, compare builds, or rebuild a feature.
 ---
 
