@@ -1,6 +1,8 @@
-# leanrea
+# leanrea (Debian / Linux fork)
 
-**One 8 KB skill file that does what [REA](https://github.com/morluto/rea) does: no MCP server, no 207 tools, no setup.**
+**One skill file that does what [REA](https://github.com/morluto/rea) does: no MCP server, no 207 tools, no setup.** This fork retunes the skill for Debian/Ubuntu hosts: ELF-first commands, `apt` install notes, and no macOS/Homebrew assumptions. Upstream: [aicodeking/leanrea](https://github.com/aicodeking/leanrea).
+
+> Note: the benchmark numbers below are the upstream author's results on macOS arm64. They were **not** re-run on Debian for this fork.
 
 REA (Reverse Engineer Anything) puts an MCP layer between your agent and tools it can already use: asar, otool, nm, `go version -m`, jadx, apktool, Ghidra, tshark, binwalk, sqlite3. leanrea drops that layer. It tells the agent which command is fastest for each kind of target, gives it ready-to-paste recon commands, and lists the traps that REA's code handles for you. The agent then runs the real tools itself.
 
@@ -48,25 +50,44 @@ Full tables, the context-overhead runs and caveats: [bench/BENCHMARK.md](bench/B
 ## Install
 
 ```sh
-npx skills add aicodeking/leanrea
+npx skills add yuchi0531/leanrea
 ```
 
 This uses the [skills CLI](https://skills.sh). It finds the `leanrea` skill and asks which agents to install it for: Claude Code, Codex, Cursor, Gemini CLI, OpenCode and the others it supports.
 
 Common variants:
 ```sh
-npx skills add aicodeking/leanrea -g                    # install for your user, in every project
-npx skills add aicodeking/leanrea -a claude-code -y     # Claude Code only, no prompts
-npx skills add aicodeking/leanrea -g -a '*' -y          # every supported agent, user level
+npx skills add yuchi0531/leanrea -g                    # install for your user, in every project
+npx skills add yuchi0531/leanrea -a claude-code -y     # Claude Code only, no prompts
+npx skills add yuchi0531/leanrea -g -a '*' -y          # every supported agent, user level
 npx skills update leanrea                               # pull the latest version later
 ```
 
 Manual install, if you prefer:
 ```sh
-git clone https://github.com/aicodeking/leanrea
+git clone https://github.com/yuchi0531/leanrea
 mkdir -p ~/.claude/skills && cp -R leanrea/leanrea ~/.claude/skills/
 ```
 If an agent has no skills support, paste `leanrea/SKILL.md` into its rules or system prompt; it is plain text.
+
+### Debian / Ubuntu host tools (only install what you need)
+
+Stock Debian 13 (trixie) packages:
+```sh
+sudo apt update
+sudo apt install -y binutils file ripgrep jq sqlite3 tshark binwalk wabt apktool checksec strace ltrace gdb patchelf llvm curl unzip golang-go cargo python3 python3-pip
+```
+
+Not in stock apt — add the vendor source or fetch the release, do not assume they are installed:
+- **radare2**: add the [radare apt repo](https://www.rada.re/install.html) (`https://apt.rada.re`) before `sudo apt install radare2`; stock trixie has no candidate. Fallback: `objdump`/`readelf`.
+- **Ghidra**: GitHub release zip + `sudo apt install -y openjdk-21-jdk-headless`; `analyzeHeadless` lives in the unpacked dir.
+- **jadx**: GitHub release zip (JRE required). `apktool` IS in apt.
+- **.NET / ilspycmd**: add the [Microsoft apt repo](https://learn.microsoft.com/dotnet/core/install/linux-debian) first, then `dotnet tool install -g ilspycmd`.
+- **frida**: `python3 -m pip install --user frida-tools` or the Frida apt repo.
+- **Node tooling** (`@electron/asar`, `prettier`): `sudo apt install -y nodejs npm`, then `npm i -g @electron/asar prettier` (or `npx -y ...` on demand).
+- **Hermes/bytenode decompilers**: pip / GitHub, not apt.
+
+Mach-O, `plutil`/`assetutil`, `dtrace`/`fs_usage` and Homebrew are macOS-only. On Debian use the ELF row and the Linux runtime-tracing row in the skill.
 
 Use it:
 ```
